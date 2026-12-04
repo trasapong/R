@@ -373,6 +373,6 @@ delay_by_dest2 <- flights |>
 
 
 # =============================================================================
-# End of live coding. Next: open lab02.qmd, answer the questions,
+# End of live coding. Next: open assignment02.qmd, answer the questions,
 # render, and publish to Posit Connect Cloud (Assignment 2).
 # =============================================================================
