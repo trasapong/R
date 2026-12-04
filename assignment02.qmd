@@ -1,0 +1,185 @@
+---
+title: "Assignment 2: Transforming Data with dplyr"
+subtitle: "R for Data Analysis -- Week 2"
+author: "YOUR NAME (STUDENT ID)"
+date: today
+format:
+  html:
+    toc: true
+    code-tools: true
+editor: 
+  markdown: 
+    wrap: 72
+---
+
+## Instructions
+
+1.  Change `author` at the top of this file to your name and student ID.
+2.  Write your code inside the empty code chunks. Write your answers
+    where you see **Answer:**.
+3.  Click **Render** often. If it does not render, it will not be
+    graded.
+4.  When you finish, publish the rendered HTML to Posit Connect Cloud
+    and submit the link (Assignment 2).
+
+Total: 10 points. Data: `flights` from the **nycflights13** package (all
+flights that left New York City in 2013).
+
+```{r}
+#| label: setup
+#| message: false
+
+library(tidyverse)
+library(nycflights13)
+```
+
+## Your birthday (do this first)
+
+Put the month and day of your birthday below. Some questions use these
+values, so everyone gets different answers.
+
+```{r}
+#| label: birthday
+
+my_month <- 1   # change to your birth month (1-12)
+my_day   <- 1   # change to your birth day   (1-31)
+```
+
+------------------------------------------------------------------------
+
+## Q1. Look at the data (1 point)
+
+Use `glimpse()` to look at `flights`.
+
+```{r}
+#| label: q1
+
+```
+
+Now complete the sentence below. Do **not** type the numbers yourself.
+Replace each `0` with inline R code: `nrow(flights)` and
+`ncol(flights)`.
+
+**Answer:** The `flights` data has `r my_month` rows and `r 0` columns.
+
+------------------------------------------------------------------------
+
+## Q2. Flights on your birthday (1 point)
+
+Use `filter()` to keep only the flights on your birthday (`my_month` and
+`my_day`). Save the result as `bday`. How many flights were there?
+
+```{r}
+#| label: q2
+
+```
+
+**Answer:** There were `r 0` flights on my birthday.
+
+------------------------------------------------------------------------
+
+## Q3. The worst delay on your birthday (1 point)
+
+Using `bday`, find the flight with the **largest departure delay**. Show
+only these columns: `carrier`, `flight`, `origin`, `dest`, `dep_delay`.
+
+```{r}
+#| label: q3
+
+```
+
+**Answer:** The worst delay was \_\_\_\_\_\_ minutes, flight
+\_\_\_\_\_\_ to \_\_\_\_\_\_.
+
+------------------------------------------------------------------------
+
+## Q4. Cancelled flights (1 point)
+
+A flight with a missing `dep_time` was cancelled. How many flights were
+cancelled from each of the 3 NYC airports (`origin`) during the whole
+year? Sort from most to fewest.
+
+```{r}
+#| label: q4
+
+```
+
+**Answer:** The airport with the most cancelled flights is \_\_\_\_\_\_.
+
+------------------------------------------------------------------------
+
+## Q5. Fastest flights (1 point)
+
+1.  Create a new column `speed` (miles per hour):
+    `distance / air_time * 60`.
+2.  Keep only `carrier`, `flight`, `origin`, `dest`, `speed`.
+3.  Sort from fastest to slowest and keep the top 5 rows.
+
+Save the result as `fastest`.
+
+```{r}
+#| label: q5
+
+```
+
+------------------------------------------------------------------------
+
+## Q6. Base R subsetting (1 point)
+
+Using `fastest` from Q5 and **base R only** (no dplyr):
+
+a.  Pull out the `speed` column as a vector with `$`, and compute its
+    mean.
+b.  Show the `dest` of the 2nd fastest flight using `[[ ]]` and an
+    index.
+c.  Show the rows of `fastest` where `speed > 600` using
+    `df[rows, cols]`.
+
+```{r}
+#| label: q6
+
+```
+
+------------------------------------------------------------------------
+
+## Q7. Which month is worst for delays? (1 point)
+
+For each `month`, compute:
+
+- `prop_late`: the proportion of flights with `dep_delay > 15`
+- `n`: the number of flights
+
+Sort so the worst month comes first.
+
+*Hint:* the mean of a logical vector is the proportion of `TRUE`.
+Remember `na.rm = TRUE`.
+
+```{r}
+#| label: q7
+
+```
+
+**Answer:** The worst month is \_\_\_\_\_\_, with about \_\_\_\_\_\_ %
+of flights leaving more than 15 minutes late.
+
+------------------------------------------------------------------------
+
+## Q8. Delay by time of day (3 points)
+
+1.  For each scheduled departure `hour`, compute the average `dep_delay`
+    and the number of flights `n`. Keep only hours with `n > 100`.
+2.  Plot `hour` (x) against the average delay (y) with `geom_line()` and
+    `geom_point()`. Add axis labels and a title with `labs()`.
+3.  In the chunk options, hide the code in the output (`#| echo: false`)
+    so only the plot is shown.
+
+```{r}
+#| label: q8
+
+```
+
+**Answer (one sentence):** What pattern do you see during the day? What
+could explain it?
+
+------------------------------------------------------------------------
+
