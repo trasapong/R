@@ -1,6 +1,6 @@
 ---
 title: "Assignment 2: Transforming Data with dplyr"
-subtitle: "R for Data Analysis -- Week 2"
+subtitle: "R for Data Analysis"
 author: "YOUR NAME (STUDENT ID)"
 date: today
 format:
