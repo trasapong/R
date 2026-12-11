@@ -111,8 +111,12 @@ students <- read_csv("data/students.csv")
 # just a word, not a missing value.
 students |> filter(is.na(favourite.food))       # 0 rows: not missing yet
 
-students <- read_csv("data/students.csv", na = c("N/A", ""))
+students <- read_csv("data/students.csv", na = c("N/A", "", "NA"))
 students |> filter(is.na(favourite.food))       # now it is NA
+
+# Why list "" and "NA" too? They are the default of na. When you give
+# na yourself, you REPLACE the default, so list every marker you need.
+# (Look at AGE: the text "NA" in it is now a real NA.)
 
 # TRY: age was read as <chr>, not a number. Which value causes this?
 
@@ -157,27 +161,25 @@ parse_number(c("$1,200", "45%", "around 30 years"))
 
 # --- 2.5 Tell readr the types yourself ---------------------------------------
 # For small tests you can type the CSV directly. I() means "this text
-# IS the data, not a file name".
-read_csv(I("
+# IS the data, not a file name". (Same example as the book, Ch 7.)
+simple_csv <- I("
 x
 10
-20
 .
+20
 30
-"))
+")
+read_csv(simple_csv)
 # readr guessed <chr> because of the ".".
 
 # THEORY: Guessing is fine for exploring. For code you run every week,
 #   state the types with col_types. Then a bad value becomes NA plus a
 #   warning, instead of silently changing the whole column type.
-df <- read_csv(
-  I("x\n10\n20\n.\n30"),
-  col_types = cols(x = col_double())
-)
+df <- read_csv(simple_csv, col_types = list(x = col_double()))
 problems(df)                  # row and value that could not be parsed
 
 # Better: tell readr what "missing" looks like in this file
-read_csv(I("x\n10\n20\n.\n30"), na = ".")
+read_csv(simple_csv, na = ".")
 
 # Other useful arguments when a file is messy:
 read_csv(
@@ -193,9 +195,6 @@ read_csv(
 4,5,6"),
   col_names = c("a", "b", "c")    # the file has no header row
 )
-
-# TRY: read this text so that "-" becomes NA and qty is a number:
-#   "item,qty\npen,3\npencil,-\neraser,5"
 
 
 # --- 2.6 A real file from the web: PM2.5 in Chiang Mai -------------------------
@@ -329,7 +328,9 @@ billboard_longer |>
 
 # TRY: How many weeks did each song stay on the chart?
 #      Show the 5 songs that stayed the longest.
-
+billboard_longer |>
+  count(artist, track, name = "weeks") |>
+  slice_max(weeks, n = 5)
 
 # --- 3.2 Many variables in the column names -----------------------------------
 # who2: tuberculosis cases from the WHO.
@@ -355,7 +356,7 @@ pm24 <- pm |>
   filter(year == 2024)
 pm24                            # 152 days x 6 areas = 912 rows
 
-# First try:
+# First try: (incorrect!)
 pm24 |>
   pivot_wider(
     names_from = area_id,       # new column names come from here
@@ -397,6 +398,8 @@ raw_2563 <- pm_raw |>
   filter(`ปี` == 2563) |>
   select(`เดือน`, `วัน`, `พื้นที่`, `ค่า`)
 
+raw_2563
+
 raw_2563 |>
   pivot_wider(names_from = `พื้นที่`, values_from = `ค่า`)
 
@@ -408,8 +411,12 @@ raw_2563 |>
   summarize(n = n(), .by = c(`เดือน`, `วัน`, `พื้นที่`)) |>
   filter(n > 1)
 
+# สมมุติว่าจะใช้ค่านี้ไม่ถูกต้องต่อไป
 # The warning also suggests values_fn, a function that turns the
 # several values into one. For example, the mean:
+raw_2563 |>
+  filter(`เดือน` == "มีนาคม", `วัน` == 29)
+
 raw_2563 |>
   pivot_wider(
     names_from = `พื้นที่`,
@@ -439,6 +446,7 @@ pm |>
 # --- 3.5 And back again: wide -> long ----------------------------------------
 # Imagine someone sends you pm24_wide as an Excel file. To plot it or
 # summarise it with dplyr, make it long first.
+pm24_wide
 pm24_long <- pm24_wide |>
   pivot_longer(
     cols = !date,
@@ -484,8 +492,7 @@ sales_wide
 
 
 # =============================================================================
-# End of live coding. Restart R (Ctrl+Shift+F10) and run this file again
-# from the top: it should work without errors.
+# End of live coding.
 # Next: open assignment03.qmd, answer the questions, render, and publish
 # to Posit Connect Cloud (Assignment 3).
 # =============================================================================
