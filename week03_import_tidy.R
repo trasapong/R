@@ -328,9 +328,6 @@ billboard_longer |>
 
 # TRY: How many weeks did each song stay on the chart?
 #      Show the 5 songs that stayed the longest.
-billboard_longer |>
-  count(artist, track, name = "weeks") |>
-  slice_max(weeks, n = 5)
 
 # --- 3.2 Many variables in the column names -----------------------------------
 # who2: tuberculosis cases from the WHO.
@@ -411,7 +408,6 @@ raw_2563 |>
   summarize(n = n(), .by = c(`เดือน`, `วัน`, `พื้นที่`)) |>
   filter(n > 1)
 
-# สมมุติว่าจะใช้ค่านี้ไม่ถูกต้องต่อไป
 # The warning also suggests values_fn, a function that turns the
 # several values into one. For example, the mean:
 raw_2563 |>
