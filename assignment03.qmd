@@ -1,0 +1,218 @@
+---
+title: "Assignment 3: Data Import and Tidy Data"
+subtitle: "R for Data Analysis"
+author: "YOUR NAME (STUDENT ID)"
+date: today
+format:
+  html:
+    toc: true
+    code-tools: true
+editor:
+  markdown:
+    wrap: 72
+---
+
+## Instructions
+
+1.  Save this file in your **r-course** project folder (next to
+    `week03_import_tidy.R`) and open the project first.
+2.  Change `author` at the top of this file to your name and student ID.
+3.  Write your code inside the empty code chunks. Write your answers
+    where you see **Answer:**.
+4.  Click **Render** often. If it does not render, it will not be
+    graded.
+5.  When you finish, publish the rendered HTML to Posit Connect Cloud
+    and submit the link (Assignment 3).
+
+Total: 10 points. Data: daily PM2.5 (µg/m³), January–May, for areas of
+Chiang Mai (Chiang Mai Provincial Office, Open Government Data of
+Thailand) -- the cleaned file from the Week 3 class.
+
+```{r}
+#| label: setup
+#| message: false
+
+library(tidyverse)
+
+# The file is already in data/ if you did the Week 3 live coding.
+# If not, this downloads it.
+if (!file.exists("data/cm_pm25_clean.csv")) {
+  download.file(
+    "https://raw.githubusercontent.com/trasapong/R/main/data/cm_pm25_clean.csv",
+    destfile = "data/cm_pm25_clean.csv",
+    mode = "wb"
+  )
+}
+```
+
+## Your birthday (do this first)
+
+Put the month and day of your birthday below. They choose **your year**
+of data, so everyone works with a different year.
+
+```{r}
+#| label: birthday
+
+my_month <- 1   # change to your birth month (1-12)
+my_day   <- 1   # change to your birth day   (1-31)
+
+years   <- c(2019, 2020, 2021, 2022, 2023, 2025)
+my_year <- years[(my_month + my_day) %% 6 + 1]
+my_year
+```
+
+------------------------------------------------------------------------
+
+## Q1. Read the data (1 point)
+
+1.  Read `data/cm_pm25_clean.csv` with `read_csv()` and save it as `pm`.
+2.  Keep only the rows of `my_year`. Save the result as `pm_my`.
+
+```{r}
+#| label: q1
+
+```
+
+Complete the sentence with inline R code (replace each `0`). Use
+`nrow()` and `n_distinct()`.
+
+**Answer:** In `r my_year` the data has `r 0` rows and `r 0` different
+areas.
+
+------------------------------------------------------------------------
+
+## Q2. A messy file (1 point)
+
+A staff member sends you this file. The first line is a note, and `-`
+means "no data".
+
+```{r}
+#| label: q2-data
+
+messy_csv <- I("Daily PM2.5 report, exported 2026-01-05
+date,station,pm25
+2026-01-01,CMU,41.5
+2026-01-02,CMU,-
+2026-01-03,CMU,55.0
+2026-01-04,CMU,NA
+2026-01-05,CMU,38.2
+")
+```
+
+Read `messy_csv` with `read_csv()` so that:
+
+- the note line is skipped,
+- `pm25` is a **number** (`<dbl>`), and
+- both `-` and `NA` become real missing values.
+
+Save the result as `messy`.
+
+```{r}
+#| label: q2
+
+```
+
+**Answer:** The mean of `pm25` (ignoring missing values) is `r 0` µg/m³.
+
+------------------------------------------------------------------------
+
+## Q3. Is it tidy? (1 point)
+
+Look at `pm_my`. Answer in your own words.
+
+**Answer:**
+
+a.  What is one observation (one row) in `pm_my`?
+b.  Is `pm_my` tidy? Explain with the three rules of tidy data.
+
+------------------------------------------------------------------------
+
+## Q4. One row per day (1 point)
+
+Use `pivot_wider()` to make `pm_wide`: one row per `date` and one column
+per `area_id`, with the PM2.5 values in the cells.
+
+*Hint:* remember `id_cols`.
+
+```{r}
+#| label: q4
+
+```
+
+**Answer:** `pm_wide` has `r 0` rows. The areas that have a column in my
+year are: \_\_\_\_\_\_.
+
+------------------------------------------------------------------------
+
+## Q5. A table for a report (1 point)
+
+Make a table with **one row per month** (1 to 5) and **one column per
+area**. Each cell is the average PM2.5 of that area in that month,
+rounded to 1 decimal place.
+
+```{r}
+#| label: q5
+
+```
+
+**Answer:** The month with the highest averages is \_\_\_\_\_\_.
+
+------------------------------------------------------------------------
+
+## Q6. And back again (1 point)
+
+Use `pivot_longer()` on `pm_wide` to make `pm_long` with three columns:
+`date`, `area_id`, `pm25`.
+
+```{r}
+#| label: q6
+
+```
+
+Compare the number of rows of `pm_long` and `pm_my`.
+
+**Answer:** `pm_long` has `r 0` rows and `pm_my` has `r 0` rows. Are
+they the same? If not, explain why (look for `NA`).
+
+------------------------------------------------------------------------
+
+## Q7. Days above the standard (1 point)
+
+Thailand's 24-hour PM2.5 standard is 37.5 µg/m³ (from 1 June 2023;
+before that it was 50). Use 37.5 for all years, so we can compare years.
+
+1.  For each area, count the days with `pm25 > 37.5`. Sort from most to
+    fewest.
+2.  Show the **3 worst days** of the year (any area): `date`, `area_id`,
+    `pm25`.
+
+```{r}
+#| label: q7
+
+```
+
+**Answer:** The area with the most days above 37.5 is \_\_\_\_\_\_, with
+\_\_\_\_\_\_ days. The worst day was \_\_\_\_\_\_ at \_\_\_\_\_\_
+(\_\_\_\_\_\_ µg/m³).
+
+------------------------------------------------------------------------
+
+## Q8. Plot your year (3 points)
+
+1.  Using `pm_long`, plot `date` (x) against `pm25` (y) with
+    `geom_line()`, one panel per area (`facet_wrap()`).
+2.  Add a red dashed horizontal line at 37.5 (`geom_hline()`).
+3.  Add axis labels with units and a title that includes your year with
+    `labs()`.
+4.  In the chunk options, hide the code in the output (`#| echo: false`)
+    so only the plot is shown.
+
+```{r}
+#| label: q8
+
+```
+
+**Answer (two sentences):** When is PM2.5 highest in your year? Which
+area looks worst, and does this match your answer to Q7?
+
+------------------------------------------------------------------------
