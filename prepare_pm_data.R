@@ -16,7 +16,7 @@
 
 library(tidyverse)
 
-raw <- read_csv("data/cm_pm25_raw.csv", show_col_types = FALSE)
+raw <- read_csv("data/cm_pm25_raw.csv")
 # read_csv() already removes the BOM at the start of the file and the
 # spaces around the numbers (" 26.0 ").
 
@@ -32,7 +32,10 @@ pm <- raw |>
     unit     = `หน่วย`
   )
 
-# Every row has the same item and unit, so these columns carry no information.
+# We drop the columns item and unit in step 6, because every row has the
+# same value ("ค่าฝุ่น PM 2.5", micrograms per cubic metre). Check that this
+# is still true before we drop them: if a new file ever mixes in PM10 or
+# another unit, stop here instead of mixing them silently.
 stopifnot(n_distinct(pm$item) == 1, n_distinct(pm$unit) == 1)
 
 # --- 2. Fix 29 February 2020 ----------------------------------------------------
@@ -84,7 +87,9 @@ area_ids <- tribble(
 pm <- pm |> left_join(area_ids, by = "tambon")
 stopifnot(!anyNA(pm$area_id))
 # Note: Chiang Dao appears as "แม่นะ" in 2565 only and as "เมืองนะ" from 2566.
-# We keep them as two areas because the file does not say they are the same.
+# Most likely the sensor was moved from Mae Na to Mueang Na (the source file
+# does not say so). The two places are about 85 km apart, so they measure
+# different air: we keep them as two areas and do not join them into one series.
 
 # --- 5. Check: one row per area per day --------------------------------------------
 dups <- pm |> count(area_id, date) |> filter(n > 1)
@@ -95,8 +100,7 @@ pm_clean <- pm |>
   select(date, year, month, day, area_id, tambon, amphoe, pm25) |>
   arrange(area_id, date)
 
-dir.create("data", showWarnings = FALSE)
-write_csv(pm_clean, "data/cm_pm25_clean.csv")
+write_excel_csv(pm_clean, "data/cm_pm25_clean.csv")   # UTF-8 with BOM, so Excel shows Thai
 
 # Quick summary for the instructor
 pm_clean |>
