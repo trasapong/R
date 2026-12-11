@@ -5,7 +5,9 @@
 #          import), Ch 5 (Data tidying)
 #
 # HOW TO USE THIS FILE
-#   * Open this file INSIDE your RStudio Project (Part 1 shows how).
+#   * Open this file INSIDE your RStudio Project. No project yet? Do the
+#     mouse steps in Part 1 FIRST, then save this file into the project
+#     folder and open it from the Files pane.
 #   * Put the cursor on a line and press Ctrl+Enter (Cmd+Enter on Mac)
 #     to run that line or the whole statement it belongs to.
 #   * Run the file top to bottom. Later sections need objects from
@@ -35,13 +37,29 @@ library(tidyverse)     # readr (import) and tidyr (pivot) are part of it
 #   this: when you open the .Rproj file, the working directory is set to
 #   the project folder, on every computer.
 
-# Steps (once):
-#   1. File > New Project > New Directory > New Project
-#      Name it "r-course" and choose where to keep it.
-#   2. Inside the project folder, create two folders: data/ and output/
-#      (Files pane > New Folder, or run the dir.create() lines below).
-#   3. Save this script into the project folder.
-#   4. From now on, start work by double-clicking r-course.Rproj.
+# TODAY (once, with the mouse, before you open this file):
+#   1. Create the project. Choose ONE:
+#      a. A new, empty folder:
+#         File > New Project > New Directory > New Project
+#         Name it "r-course" and choose where to keep it.
+#      b. You already keep this course's files in a folder:
+#         File > New Project > Existing Directory, and pick that folder.
+#         Your old files stay where they are.
+#      RStudio restarts and opens the project for you. The top right of
+#      RStudio now shows "r-course". The folder holds r-course.Rproj
+#      (plus a hidden .Rproj.user folder you can ignore).
+#   2. Files pane (bottom right) > New Folder: create data and output
+#      (or run the two dir.create() lines below).
+#   3. Download this script from GitHub and save it into the project
+#      folder. Opened it from Downloads already? File > Save As... and
+#      save it into the project folder.
+#
+# NEXT TIME (every class):
+#   4. Open the project FIRST, then open the week's script. Either:
+#      - double-click r-course.Rproj in the project folder
+#        (File Explorer on Windows, Finder on Mac), or
+#      - in RStudio, click the project menu at the top right and
+#        choose r-course.
 
 getwd()                       # should end with .../r-course
 
