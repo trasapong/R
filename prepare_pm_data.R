@@ -86,10 +86,10 @@ area_ids <- tribble(
 )
 pm <- pm |> left_join(area_ids, by = "tambon")
 stopifnot(!anyNA(pm$area_id))
-# Note: Chiang Dao appears as "แม่นะ" in 2565 only and as "เมืองนะ" from 2566.
-# Most likely the sensor was moved from Mae Na to Mueang Na (the source file
-# does not say so). The two places are about 85 km apart, so they measure
-# different air: we keep them as two areas and do not join them into one series.
+# Note: in Chiang Dao the file has "แม่นะ" in 2565 only and "เมืองนะ" from
+# 2566. The source does not say why. They are two different sub-districts,
+# so they measure different places: we keep them as two areas and do not
+# join them into one series.
 
 # --- 5. Check: one row per area per day --------------------------------------------
 dups <- pm |> count(area_id, date) |> filter(n > 1)
