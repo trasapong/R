@@ -42,6 +42,7 @@ library(tidyverse)     # readr (import) and tidyr (pivot) are part of it
 #      a. A new, empty folder:
 #         File > New Project > New Directory > New Project
 #         Name it "r-course" and choose where to keep it.
+#         See Figure 6.3: https://r4ds.hadley.nz/workflow-scripts.html#fig-new-project
 #      b. You already keep this course's files in a folder:
 #         File > New Project > Existing Directory, and pick that folder.
 #         Your old files stay where they are.
@@ -82,6 +83,7 @@ list.files()                  # what is in the project folder?
 #   Then restart R often: Session > Restart R (Ctrl+Shift+F10).
 #   If your script still runs top to bottom after a restart, it is
 #   reproducible. This is also how your assignments are checked.
+#   See Figure 6.2: https://r4ds.hadley.nz/workflow-scripts.html#fig-blank-slate
 
 # File names: no spaces, lower case, numbers first to keep the order.
 #   good: 01-import.R  02-tidy.R   bad: "my script FINAL (2).R"
@@ -96,6 +98,8 @@ list.files()                  # what is in the project folder?
 # in the book.
 students <- read_csv("https://pos.it/r4ds-students-csv")
 students
+# The same data as a table in the book, Table 7.1:
+#   https://r4ds.hadley.nz/data-import.html#tbl-students-table
 
 # Read the message: readr GUESSES each column type from the first 1000
 # rows and tells you what it guessed. Check it every time.
@@ -111,12 +115,13 @@ students <- read_csv("data/students.csv")
 # just a word, not a missing value.
 students |> filter(is.na(favourite.food))       # 0 rows: not missing yet
 
+?read_csv # see default value of na
+
 students <- read_csv("data/students.csv", na = c("N/A", "", "NA"))
 students |> filter(is.na(favourite.food))       # now it is NA
 
 # Why list "" and "NA" too? They are the default of na. When you give
 # na yourself, you REPLACE the default, so list every marker you need.
-# (Look at AGE: the text "NA" in it is now a real NA.)
 
 # TRY: age was read as <chr>, not a number. Which value causes this?
 
@@ -179,7 +184,7 @@ df <- read_csv(simple_csv, col_types = list(x = col_double()))
 problems(df)                  # row and value that could not be parsed
 
 # Better: tell readr what "missing" looks like in this file
-read_csv(simple_csv, na = ".")
+read_csv(simple_csv, na = ".") # fine here: no "" or "NA" in this data
 
 # Other useful arguments when a file is messy:
 read_csv(
@@ -234,8 +239,10 @@ pm_raw |>                                   # 5. same area, same day twice?
 
 # THEORY: What we found
 #   1. Years are Buddhist Era (2562 = 2019).
-#   2. Months are Thai words, and there is no real date column.
-#   3. Some areas start later, and Chiang Dao changes its name.
+#   2. Months are Thai words, and there is no real date (YYYY-MM-DD) column.
+#   3. Areas are not the same every year. Some start later (Hang Dong
+#      from 2566), and in Chiang Dao the file has Mae Na in 2565 only
+#      and Mueang Na from 2566 (the source does not say why).
 #   4. 219 days have no value.
 #   5. 29 March 2020 appears twice, and February 2020 has only 28 days,
 #      although 2020 is a leap year. The first "29 March" is almost
@@ -278,6 +285,7 @@ read_rds("output/students-clean.rds") |> glimpse()
 #   dplyr and ggplot2 expect this shape. Data from Excel and reports is
 #   often NOT tidy, because it is laid out for people to read.
 #   (Similar to "long format" in pandas; databases follow the same idea.)
+#   See Figure 5.1: https://r4ds.hadley.nz/data-tidy.html#fig-tidy-structure
 
 # The same data in three layouts (they come with tidyr):
 table1                        # tidy
@@ -296,14 +304,47 @@ pm
 
 
 # --- 3.1 pivot_longer(): columns -> rows ------------------------------------
+# Start small: the example from the book, section 5.3.2. Three patients
+# (A, B, C), each with two blood pressure measurements (bp1, bp2).
+# tribble() makes a small tibble that you type row by row.
+df <- tribble(
+  ~id,  ~bp1, ~bp2,
+   "A",  100,  120,
+   "B",  140,  115,
+   "C",  120,  125
+)
+df
+
+# THEORY: The column NAMES bp1, bp2 are values of a variable
+#   ("measurement"). The cells are values of another variable ("value").
+#   pivot_longer() moves them into two columns.
+#   In pandas this is melt().
+df |>
+  pivot_longer(
+    cols = bp1:bp2,             # which columns to pivot (same as select())
+    names_to = "measurement",   # new column for the old column names
+    values_to = "value"         # new column for the cell values
+  )
+
+# THEORY: How it works, step by step (look at the figures with the output):
+#   1. id was already a variable: each id is repeated once per pivoted
+#      column (2 times).
+#      Figure 5.3: https://r4ds.hadley.nz/data-tidy.html#fig-pivot-variables
+#   2. The column names bp1, bp2 become values in "measurement",
+#      repeated once per row of df (3 times).
+#      Figure 5.4: https://r4ds.hadley.nz/data-tidy.html#fig-pivot-names
+#   3. The cell values are not repeated: they are unwound row by row
+#      into "value".
+#      Figure 5.5: https://r4ds.hadley.nz/data-tidy.html#fig-pivot-values
+#   3 rows x 2 columns -> 6 rows.
+
+# Now the same idea on real data.
 # billboard: songs in the Billboard Top 100 in 2000.
 # wk1 ... wk76 = rank in week 1 ... week 76 after the song entered.
 billboard
 
-# THEORY: The column NAMES wk1, wk2, ... are values of a variable
-#   ("week"). The cells are values of another variable ("rank").
-#   pivot_longer() moves them into two columns.
-#   In pandas this is melt().
+# Here the column NAMES wk1, wk2, ... are values of "week", and the
+# cells are values of "rank".
 billboard_longer <- billboard |>
   pivot_longer(
     cols = starts_with("wk"),   # which columns to pivot (same as select())
@@ -325,6 +366,7 @@ billboard_longer |>
   ggplot(aes(x = week, y = rank, group = track)) +
   geom_line(alpha = 0.25) +
   scale_y_reverse()             # rank 1 at the top
+# Compare with Figure 5.2: https://r4ds.hadley.nz/data-tidy.html#fig-billboard-ranks
 
 # TRY: How many weeks did each song stay on the chart?
 #      Show the 5 songs that stayed the longest.
@@ -333,6 +375,7 @@ billboard_longer |>
 # who2: tuberculosis cases from the WHO.
 # A name like "sp_m_014" holds three variables:
 #   diagnosis method (sp), gender (m), age group (014 = 0-14 years)
+# See Figure 5.6: https://r4ds.hadley.nz/data-tidy.html#fig-pivot-multiple-names
 who2
 
 who2 |>
@@ -343,12 +386,50 @@ who2 |>
     values_to = "count"
   )
 
+# Not today: sometimes part of a column name is a VARIABLE NAME and part
+# is a value (x_1, y_1, x_2, y_2). names_to = c(".value", "num") handles
+# that. If you are curious, see section 5.3.4 and Figure 5.7:
+#   https://r4ds.hadley.nz/data-tidy.html#fig-pivot-names-and-values
 
-# --- 3.3 pivot_wider(): rows -> columns (PM2.5 in Chiang Mai) -----------------
-# THEORY: The opposite case. Our PM2.5 data is long: to read one day for
-#   all areas, your eyes must jump over 6 rows. For a report, people want
-#   ONE row per day and ONE column per area. pivot_wider() does that.
-#   In pandas this is pivot().
+
+# --- 3.3 pivot_wider(): rows -> columns ----------------------------------------
+# THEORY: The opposite of pivot_longer(). Long data is good for computing,
+#   but hard to read: to see one patient (or one day), your eyes must jump
+#   over several rows. pivot_wider() makes ONE row per patient and ONE
+#   column per measurement. In pandas this is pivot().
+
+# Start small: the example from the book, section 5.4.1 (no figure).
+#   https://r4ds.hadley.nz/data-tidy.html#how-does-pivot_wider-work
+# Now the data is long: one row per patient per measurement.
+df <- tribble(
+  ~id, ~measurement, ~value,
+  "A",        "bp1",    100,
+  "B",        "bp1",    140,
+  "B",        "bp2",    115,
+  "A",        "bp2",    120,
+  "A",        "bp3",    105
+)
+df
+
+df |>
+  pivot_wider(
+    names_from = measurement,   # new column names come from here
+    values_from = value         # cell values come from here
+  )
+
+# THEORY: How it works, step by step:
+#   1. The new COLUMNS are the distinct values of names_from:
+df |> distinct(measurement) |> pull()
+#   2. The new ROWS are the distinct values of the other columns (id_cols),
+#      here just id:
+df |> select(!measurement & !value) |> distinct()
+#   3. Each value goes into its cell. A cell with no value gets NA:
+#      patient B has no bp3.
+#   This is Figure 5.5 in reverse.
+
+# Now the same idea on real data: PM2.5 in Chiang Mai.
+# Our PM2.5 data is long: one row per area per day. For a report, people
+# want ONE row per day and ONE column per area.
 pm24 <- pm |>
   filter(year == 2024)
 pm24                            # 152 days x 6 areas = 912 rows
@@ -362,7 +443,8 @@ pm24 |>
 # Not one row per day! Count the rows and look at all the NA.
 
 # THEORY: pivot_wider() keeps one row for every unique combination of
-#   the columns you did NOT name in names_from / values_from.
+#   the columns you did NOT name in names_from / values_from
+#   (step 2 above).
 #   tambon and amphoe are different for each area, so every area still
 #   gets its own rows. Fix: say which columns identify a row (id_cols).
 pm24_wide <- pm24 |>
@@ -388,7 +470,28 @@ pm24 |>
 
 
 # --- 3.4 pivot_wider() when values are not unique -------------------------------
-# Remember the data detective in 2.6: in the RAW file, 29 March 2020
+# Start small again (also from section 5.4.1): patient A has TWO values
+# for bp1.
+df_dup <- tribble(
+  ~id, ~measurement, ~value,
+  "A",        "bp1",    100,
+  "A",        "bp1",    102,
+  "A",        "bp2",    120,
+  "B",        "bp1",    140,
+  "B",        "bp2",    115
+)
+
+df_dup |>
+  pivot_wider(names_from = measurement, values_from = value)
+# Warning! The cell (A, bp1) would need two values, so the column
+# becomes a list-column <list> that holds both.
+
+# Find the duplicates (the warning prints this kind of code for you):
+df_dup |>
+  summarize(n = n(), .by = c(id, measurement)) |>
+  filter(n > 1)
+
+# Now real data. Remember the data detective in 2.6: in the RAW file, 29 March 2020
 # (B.E. 2563) appears twice for some areas. What does pivot_wider() do
 # with that? Let's try on the raw file.
 raw_2563 <- pm_raw |>
@@ -403,6 +506,7 @@ raw_2563 |>
 # THEORY: Read the warning. One cell (one day, one area) should hold
 #   ONE value, but some cells get two. pivot_wider() does not choose for
 #   you: it keeps both in a list-column <list>, and warns.
+#   (Same warning as df_dup above.)
 #   The warning even prints dplyr code to find the duplicates:
 raw_2563 |>
   summarize(n = n(), .by = c(`เดือน`, `วัน`, `พื้นที่`)) |>
