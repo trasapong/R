@@ -394,7 +394,7 @@ pm |>
 # THEORY: The missing days are not spread evenly: most are in May,
 #   and May is the cleanest month. If an area misses many May days, its
 #   average looks WORSE than it really is. Before you compare groups,
-#   check where the NAs are.
+#   check where the NAs are. How to fill them in (imputation): Week 7.
 
 # TRY: Which area has the most missing days? Count is.na(pm25) by area_id.
 
@@ -548,7 +548,7 @@ ggplot(pm24_wide, aes(x = chang_phueak, y = chang_khoeng)) +
 # THEORY: When you see a pattern, ask: Is it chance? How strong is it?
 #   Does another variable explain it? A MODEL helps with the last
 #   question: it takes out a strong pattern, so a weaker one shows.
-#   We learn models properly in Week 14. Today: only the idea.
+#   We learn models properly in Weeks 12-13. Today: only the idea.
 
 # The puzzle in the book: worse cuts cost MORE on average.
 ggplot(diamonds, aes(x = cut, y = price)) +
