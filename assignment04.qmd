@@ -1,0 +1,231 @@
+---
+title: "Assignment 4: Layers and Exploratory Data Analysis"
+subtitle: "R for Data Analysis"
+author: "YOUR NAME (STUDENT ID)"
+date: today
+format:
+  html:
+    toc: true
+    code-tools: true
+editor:
+  markdown:
+    wrap: 72
+---
+
+## Instructions
+
+1.  Save this file in your **r-course** project folder (next to
+    `week04_layers_eda.R`) and open the project first.
+2.  Change `author` at the top of this file to your name and student ID.
+3.  Write your code inside the empty code chunks. Write your answers
+    where you see **Answer:**.
+4.  Click **Render** often. If it does not render, it will not be
+    graded.
+5.  When you finish, publish the rendered HTML to Posit Connect Cloud
+    and submit the link (Assignment 4).
+
+Total: 10 points. Data: daily PM2.5 (µg/m³), January–May, for areas of
+Chiang Mai -- the same cleaned file as Week 3 and Week 4.
+
+```{r}
+#| label: setup
+#| message: false
+
+library(tidyverse)
+
+if (!file.exists("data/cm_pm25_clean.csv")) {
+  download.file(
+    "https://raw.githubusercontent.com/trasapong/R/main/data/cm_pm25_clean.csv",
+    destfile = "data/cm_pm25_clean.csv",
+    mode = "wb"
+  )
+}
+
+# Thailand's PM2.5 levels and their official colors (from Week 4)
+level_colors <- c(
+  "very good"               = "deepskyblue",
+  "good"                    = "green3",
+  "moderate"                = "yellow",
+  "starts to affect health" = "orange",
+  "affects health"          = "red"
+)
+```
+
+## Your birthday (do this first)
+
+Use the **same** birth month and day as in Assignment 3, so you work with
+the same year of data again.
+
+```{r}
+#| label: birthday
+
+my_month <- 1   # change to your birth month (1-12)
+my_day   <- 1   # change to your birth day   (1-31)
+
+years   <- c(2019, 2020, 2021, 2022, 2023, 2025)
+my_year <- years[(my_month + my_day) %% 6 + 1]
+my_year
+```
+
+------------------------------------------------------------------------
+
+## Q1. Your data (1 point)
+
+1.  Read `data/cm_pm25_clean.csv` and keep only the rows of `my_year`.
+    Save the result as `pm_my`.
+2.  Add a column `level` with `cut()`, exactly as in Week 4 section 1.4
+    (breaks `0, 15, 25, 37.5, 75, Inf` and the five labels in
+    `level_colors`).
+
+```{r}
+#| label: q1
+
+```
+
+**Answer:** In `r my_year` there are `r 0` days (rows) at the level
+"affects health" (above 75 µg/m³).
+
+------------------------------------------------------------------------
+
+## Q2. Mapping or setting? (1 point)
+
+Choose **one** area from your year. Make a line plot of `pm25` over
+`date` for that area, and add a second layer of **red points** only on
+the days above 75.
+
+```{r}
+#| label: q2
+
+```
+
+**Answer:** In your code, is `"red"` inside or outside `aes()`? Explain
+in one sentence why.
+
+------------------------------------------------------------------------
+
+## Q3. Facets (1 point)
+
+Plot `pm25` over `date` for **all areas** of your year, one panel per
+area. Add a dashed horizontal line at 37.5.
+
+```{r}
+#| label: q3
+
+```
+
+**Answer:** Which area looks the worst? Which looks the best?
+
+------------------------------------------------------------------------
+
+## Q4. Levels by area (1 point)
+
+Make a bar chart with **one bar per area** (areas on the y axis) that
+shows the **share** of days at each `level`. Use the official colors
+with `scale_fill_manual(values = level_colors)`. Leave out the days with
+no measurement.
+
+```{r}
+#| label: q4
+
+```
+
+**Answer:** Which area has the largest share of red ("affects health")
+days?
+
+------------------------------------------------------------------------
+
+## Q5. Variation (1 point)
+
+Make a histogram of `pm25` for your year (all areas). Try at least two
+values of `binwidth` and keep the one you think is best.
+
+```{r}
+#| label: q5
+
+```
+
+**Answer:** The median is `r 0` and the mean is `r 0` µg/m³. Why is the
+mean larger than the median? (Look at the shape of the histogram.)
+
+------------------------------------------------------------------------
+
+## Q6. A categorical and a numerical variable (1 point)
+
+Make boxplots of `pm25` by area, with the areas **ordered by their
+median** (`fct_reorder()`). Put the areas on the y axis.
+
+```{r}
+#| label: q6
+
+```
+
+**Answer:** The area with the highest median is \_\_\_\_\_\_.
+
+------------------------------------------------------------------------
+
+## Q7. Two categorical variables (1 point)
+
+Make a tile plot (`geom_tile()`) with **month** on the x axis, **area**
+on the y axis, and the **proportion** of measured days above 37.5 as the
+fill.
+
+*Hint:* summarise first with `mean(pm25 > 37.5, na.rm = TRUE)` and
+`.by = c(month, area_id)`.
+
+```{r}
+#| label: q7
+
+```
+
+**Answer:** Which month is the worst in most areas?
+
+------------------------------------------------------------------------
+
+## Q8. Two numerical variables (1 point)
+
+1.  Use `pivot_wider()` to make one column per area (one row per date).
+2.  Choose **two areas** and make a scatterplot of one against the
+    other. Add the line y = x with `geom_abline()`.
+
+```{r}
+#| label: q8
+
+```
+
+**Answer:** The correlation between the two areas is `r 0` (use
+`cor(..., use = "complete.obs")`). Are the points close to the line
+y = x? What does that tell you about the two areas?
+
+------------------------------------------------------------------------
+
+## Q9. Missing values (2 points)
+
+Some days have no PM2.5 value (`NA`). In Week 4 (section 2.3) we saw
+that missing days are not spread evenly. Check your year.
+
+1.  Count the missing days for each area and month:
+    `summarize(n_missing = sum(is.na(pm25)), .by = c(area_id, month))`.
+    Show the result as a tile plot (x = month, y = area, fill =
+    `n_missing`).
+
+```{r}
+#| label: q9-count
+
+```
+
+2.  Find the area with the most missing days. Compare the **median**
+    PM2.5 of the month where most of its missing days are (all areas)
+    with the median of the whole year.
+
+```{r}
+#| label: q9-compare
+
+```
+
+**Answer:** Your year has `r 0` missing days in total. The area with
+the most missing days is ... , and most of them are in month ... .
+If we compute the average PM2.5 of this area with `na.rm = TRUE`, is
+the result probably **too high** or **too low**? Explain why in one or
+two sentences.
+
+------------------------------------------------------------------------
