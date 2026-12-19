@@ -602,7 +602,7 @@ ggplot(pm_aug, aes(x = factor(year), y = .resid)) +
 # THEORY: A residual of 1 = a normal day for that month. Above the red
 #   line = worse than usual for the season. 2023 is clearly above;
 #   2022 is below. This is fairer than comparing raw values, because
-#   the missing days (2.3) are not in the same months every year.
+#   the missing days (section 2.3) are not in the same months every year.
 
 # TRY: Make the same residual boxplot by area_id instead of year.
 #      Which area is worse than usual for its month?
