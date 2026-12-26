@@ -1,0 +1,247 @@
+---
+title: "Assignment 5: Communication, Logical Vectors and Numbers"
+subtitle: "R for Data Analysis"
+author: "YOUR NAME (STUDENT ID)"
+date: today
+format:
+  html:
+    toc: true
+    code-tools: true
+editor:
+  markdown:
+    wrap: 72
+---
+
+## Instructions
+
+1.  Save this file in your **r-course** project folder (next to
+    `week05_communication_numbers.R`) and open the project first.
+2.  Change `author` at the top of this file to your name and student ID.
+3.  Write your code inside the empty code chunks. Write your answers
+    where you see **Answer:**. In the answers, each `0` is inline code:
+    change it to code that computes the number.
+4.  Click **Render** often. If it does not render, it will not be
+    graded.
+5.  When you finish, publish the rendered HTML to Posit Connect Cloud
+    and submit the link (Assignment 5).
+
+Total: 10 points. Data: daily PM2.5 (µg/m³), January–May, for areas of
+Chiang Mai -- the same cleaned file as Weeks 3–5.
+
+```{r}
+#| label: setup
+#| message: false
+
+library(tidyverse)
+
+if (!file.exists("data/cm_pm25_clean.csv")) {
+  download.file(
+    "https://raw.githubusercontent.com/trasapong/R/main/data/cm_pm25_clean.csv",
+    destfile = "data/cm_pm25_clean.csv",
+    mode = "wb"
+  )
+}
+```
+
+## Your birthday (do this first)
+
+Use the **same** birth month and day as in Assignments 3 and 4, so you
+work with the same year of data again.
+
+```{r}
+#| label: birthday
+
+my_month <- 1   # change to your birth month (1-12)
+my_day   <- 1   # change to your birth day   (1-31)
+
+years   <- c(2019, 2020, 2021, 2022, 2023, 2025)
+my_year <- years[(my_month + my_day) %% 6 + 1]
+my_year
+```
+
+------------------------------------------------------------------------
+
+## Q1. Your data (1 point)
+
+Read `data/cm_pm25_clean.csv` and keep only the rows of `my_year`. Save
+the result as `pm_my`. Then count the areas with `n_distinct()` and the
+missing values with `sum(is.na())`.
+
+```{r}
+#| label: q1
+
+```
+
+**Answer:** In `r 0` there are `r 0` rows from
+`r 0` areas, and `r 0`
+of them have no PM2.5 value.
+
+------------------------------------------------------------------------
+
+## Q2. Find the bugs (1 point)
+
+A friend wrote this code. It runs without an error, but both results are
+wrong. Run it in the Console (after Q1) and look at the numbers. The
+chunk is not run when you render (`eval: false`).
+
+```{r}
+#| label: given-q2
+#| eval: false
+
+# (a) the days of March and April
+pm_my |>
+  filter(month == 3 | 4) |>
+  nrow()
+
+# (b) the days with no value
+pm_my |>
+  filter(pm25 == NA) |>
+  nrow()
+```
+
+Fix both lines in the chunk below.
+
+```{r}
+#| label: q2
+
+```
+
+**Answer:** Explain in one sentence each why (a) and (b) were wrong.
+
+------------------------------------------------------------------------
+
+## Q3. Share of days above the standard (1 point)
+
+For each area, compute the **share** of days with PM2.5 above 37.5 µg/m³
+(use `mean()` of a logical vector, see Week 5 section 2.4). Sort from
+the highest to the lowest.
+
+```{r}
+#| label: q3
+
+```
+
+**Answer:** The area with the highest share is
+`r 0`: `r 0`
+of its days were above the standard.
+
+------------------------------------------------------------------------
+
+## Q4. Levels with `case_when()` (1 point)
+
+Add a column `level` with `case_when()` (Week 5 section 2.6) and the five
+Thai levels:
+
+| PM2.5 (µg/m³) | level                   |
+|---------------|-------------------------|
+| 0–15          | very good               |
+| 15.1–25       | good                    |
+| 25.1–37.5     | moderate                |
+| 37.6–75       | starts to affect health |
+| above 75      | affects health          |
+
+Days with no value must get `NA`, **not** a level. Then count the days
+in each level.
+
+```{r}
+#| label: q4
+
+```
+
+**Answer:** `r 0`
+days are "affects health", and `r 0` days have
+`NA` as the level. (Check: the second number must be the same as the
+number of missing values in Q1.)
+
+------------------------------------------------------------------------
+
+## Q5. How much above? (1 point)
+
+Counting days treats a day at 40 and a day at 150 the same. For each
+area, compute the **total excess** above the standard:
+`sum(pmax(pm25 - 37.5, 0), na.rm = TRUE)` (Week 5 section 3.2). Sort from
+the highest to the lowest.
+
+```{r}
+#| label: q5
+
+```
+
+**Answer:** By the share of days (Q3), the worst area is
+`r 0`. By the total excess, the worst area is
+`r 0`. Are they the same area? If not, explain in one or
+two sentences what this means.
+
+------------------------------------------------------------------------
+
+## Q6. When did it start? (1 point)
+
+For each area, find the **date of the 20th day** above 37.5. Use
+`cumsum()` (Week 5 section 3.5). Remember: `arrange()` by area and date
+first, and treat `NA` as "not above".
+
+```{r}
+#| label: q6
+
+```
+
+**Answer:** The first area to reach 20 bad days was
+`r 0`, on `r 0`.
+
+------------------------------------------------------------------------
+
+## Q7. The biggest jump (1 point)
+
+For each area, find the day with the **largest increase** of PM2.5 from
+the day before. Use `lag()` (Week 5 section 3.7). Show the area, the
+date, the PM2.5 value and the increase.
+
+```{r}
+#| label: q7
+
+```
+
+**Answer:** The largest jump of all was in `r 0` on
+`r 0`: + `r 0` µg/m³ in one day. Did some
+areas have their biggest jump on the **same day**? What could that mean?
+
+------------------------------------------------------------------------
+
+## Q8. The longest run (1 point)
+
+For each area, find the **longest run of days in a row** above 37.5,
+with its start and end date. Use `consecutive_id()` (Week 5 section
+3.8).
+
+```{r}
+#| label: q8
+
+```
+
+**Answer:** The longest run was `r 0` days in
+`r 0`, from `r 0` to `r 0`.
+
+------------------------------------------------------------------------
+
+## Q9. A plot for other people (2 points)
+
+Choose **one** finding from Q3–Q8 and make one plot that shows it to a
+reader who has not seen your code. The plot must have:
+
+1.  a **title** that states the finding, with a number (not "PM2.5 by
+    area");
+2.  axis names **with units** (or `NULL` for a date axis);
+3.  a **caption** with the source of the data:
+    "Data: Chiang Mai Provincial Office (data.go.th)";
+4.  at least one **scale** from Week 5 section 1.3 (for example
+    percent labels, or month names on a date axis).
+
+```{r}
+#| label: q9
+
+```
+
+**Answer:** In one or two sentences, what should the reader learn from
+your plot?
+
+------------------------------------------------------------------------
